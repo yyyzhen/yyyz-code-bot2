@@ -31,9 +31,9 @@ Before starting, verify L0 eligibility:
    Load coding-standards skill if unsure about conventions.
 4. **Verify**:
    ```bash
-   npm run lint        # or project equivalent
+   pnpm run lint        # or project equivalent
    npx tsc --noEmit    # if applicable
-   npm test            # run related tests
+   pnpm test            # run related tests
    ```
 5. **Commit**: `git add -A && git commit -m "<type>(<scope>): <description>"`
 6. **Update state**: Update Plan file (if exists) and SESSION-STATE.md.

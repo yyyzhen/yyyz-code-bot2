@@ -25,9 +25,9 @@ disable-model-invocation: true
 
 Run directly in main conversation:
 ```bash
-npm run lint       # or project equivalent
+pnpm run lint       # or project equivalent
 npx tsc --noEmit   # if applicable
-npm test           # run tests
+pnpm test           # run tests
 ```
 All must pass. No review report generated.
 

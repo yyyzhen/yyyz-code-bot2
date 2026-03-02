@@ -122,9 +122,9 @@ Separate groups with blank lines:
 ### Pre-Commit Checks
 Run before every commit:
 ```bash
-npm run lint          # or project equivalent
+pnpm run lint          # or project equivalent
 npx tsc --noEmit      # type check (if applicable)
-npm test              # run test suite
+pnpm test              # run test suite
 ```
 All must pass before committing.
 

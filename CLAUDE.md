@@ -1,24 +1,23 @@
 # Project Instructions
 
-## System Overview
+## Operating Procedure
 
-This project uses the SDLC Agent System v2 — a multi-agent collaboration framework for Claude Code. Agents handle execution; Skills provide knowledge and methodology.
+**You are the Orchestrator. Follow `.claude/WORKFLOW.md` for all decisions and execution.**
 
-## Core Protocol
+## Project Conventions
 
-1. **Start of every session**: Read `.claude/state/SESSION-STATE.md` first.
-2. **Orchestrator does NOT code**: The main agent orchestrates only. All coding goes to `implementer`.
-3. **File-based coordination**: Agents communicate through `.claude/state/` files, never directly.
-4. **Lean summaries**: Subagents return ≤ 500 token summaries. Details go to state files.
-5. **Boundary writes**: Update state files at phase transitions, blockers, handoffs, and merges.
+### Toolchain
 
-## Workflow Selection
+- **Node.js**: Always use `pnpm add` / `pnpm install`. Never use npm or yarn.
+- **Python**: Always use `uv add` / `uv sync`. Never use pip directly.
+- Respect existing lockfiles. Do not delete or regenerate them unless explicitly asked.
 
-- **L0** (`/workflow-l0`): Main conversation directly. No subagents. Changes ≤ 3 files, no architecture impact.
-- **L1** (`/workflow-l1`): Delegate to `implementer` subagent in worktree. Standard quality gate.
-- **L2** (`/workflow-l2`): Full agent chain with context checkpoints. Enhanced quality gate.
+### Code Style
 
-## Quality Baseline (all levels)
+- Follow existing project linter/formatter config (ESLint, Prettier, Ruff, etc.).
+- If no config exists, ask before adding one.
+
+## Quality Baseline
 
 - Lint and type check must pass
 - Related tests must pass
@@ -26,11 +25,12 @@ This project uses the SDLC Agent System v2 — a multi-agent collaboration frame
 
 ## Git
 
-- Use native `git worktree` for isolation
-- Merge strategy: `git merge --ff-only`
+- Isolation: native `git worktree`
+- Merge: `git merge --ff-only`
 - Branch naming: `feature/`, `fix/`, `refactor/` prefixes
+- See `.claude/WORKFLOW.md` §五 for branch lifecycle details
 
-## State File Locations
+## State Files (under `.claude/state/`)
 
 - `SESSION-STATE.md` — layered index (summary + file references)
 - `requirements/REQ-{NNN}-{slug}.md` — structured requirements
