@@ -6,7 +6,8 @@
  * @param wait - The number of milliseconds to delay
  * @returns Debounced version of fn with a cancel method
  */
-export function debounce<T extends (...args: unknown[]) => unknown>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function debounce<T extends (...args: any[]) => any>(
   fn: T,
   wait: number
 ): ((...args: Parameters<T>) => void) & { cancel: () => void } {

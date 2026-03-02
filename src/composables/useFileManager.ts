@@ -11,19 +11,7 @@ import { debounce } from '../utils/debounce'
 import { generateUuid } from '../utils/uuid'
 import { AUTO_SAVE_DEBOUNCE_MS, STORAGE_KEYS } from '../constants/defaults'
 
-// Lazy reference to the toast instance — set by the component that owns it.
 type ShowToastFn = (message: string, type?: 'error' | 'warning' | 'info') => void
-let showToast: ShowToastFn | null = null
-
-/**
- * Register the global toast function.
- * Call this once from the root component after mounting ToastNotification.
- *
- * @param fn - Function that shows a toast notification
- */
-export function registerToast(fn: ShowToastFn): void {
-  showToast = fn
-}
 
 const WELCOME_CONTENT = `# 欢迎使用 Markdown 编辑器
 
@@ -60,8 +48,10 @@ interface Document {
 /**
  * Composable for managing markdown documents with IndexedDB persistence.
  * Provides CRUD operations and 1s debounced auto-save.
+ *
+ * @param onToast - Optional callback to display toast notifications (e.g. quota errors)
  */
-export function useFileManager() {
+export function useFileManager(onToast?: ShowToastFn) {
   const files = ref<MarkdownDocument[]>([])
   const activeFileId = ref<string | null>(null)
   const isLoading = ref(false)
@@ -210,12 +200,10 @@ export function useFileManager() {
 
   /**
    * Persist current file content with 1s debounce.
-   * Uses unknown args to satisfy debounce generic constraint, then casts.
    *
    * @param content - Updated content string
    */
-  const saveContent = debounce((...args: unknown[]) => {
-    const content = args[0] as string
+  const saveContent = debounce((content: string) => {
     const id = activeFileId.value
     if (!id) return
 
@@ -233,7 +221,7 @@ export function useFileManager() {
       })
       .catch((err: unknown) => {
         if (err instanceof StorageQuotaError) {
-          showToast?.(err.message, 'error')
+          onToast?.(err.message, 'error')
         }
         console.error('[useFileManager] Failed to save content:', err)
       })

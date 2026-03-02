@@ -19,7 +19,6 @@
   import { useTheme } from '@/composables/useTheme'
   import { useExport } from '@/composables/useExport'
   import { useSyncScroll } from '@/composables/useSyncScroll'
-  import { registerToast } from '@/composables/useFileManager'
 
   // Initialise theme (applies dark class immediately from stored preference)
   useTheme()
@@ -53,8 +52,11 @@
     }
   }
 
-  const { content, editorState, onContentChange, onCursorChange, setDebouncedChangeHandler } = useEditor()
+  const { content, editorState, onContentChange, onCursorChange, setDebouncedChangeHandler, setContent } = useEditor()
   const { renderedHtml, renderContent } = usePreview()
+  // Toast ref declared here so it can be passed to useFileManager as a stable callback
+  const toastRef = ref<InstanceType<typeof ToastNotification> | null>(null)
+
   const {
     files,
     activeFileId,
@@ -65,7 +67,7 @@
     deleteFile,
     saveContent,
     getActiveContent,
-  } = useFileManager()
+  } = useFileManager((message, type) => toastRef.value?.show(message, type))
 
   // Wire debounced preview rendering to the editor
   setDebouncedChangeHandler(renderContent)
@@ -120,7 +122,7 @@
       pendingDeleteId.value = null
       // Update editor content to the new active file
       const newContent = getActiveContent()
-      content.value = newContent
+      setContent(newContent)
       renderContent(newContent)
     }
   }
@@ -133,21 +135,21 @@
   function handleSelectFile(id: string): void {
     openFile(id)
     const newContent = getActiveContent()
-    content.value = newContent
+    setContent(newContent)
     renderContent(newContent)
   }
 
   async function handleCreateFile(): Promise<void> {
     await createFile()
     const newContent = getActiveContent()
-    content.value = newContent
+    setContent(newContent)
     renderContent(newContent)
   }
 
   // Sync editor content to active file when activeFileId changes
   watch(activeFileId, () => {
     const newContent = getActiveContent()
-    content.value = newContent
+    setContent(newContent)
     renderContent(newContent)
   })
 
@@ -179,19 +181,11 @@
     lightboxVisible.value = true
   }
 
-  // --- Toast ---
-  const toastRef = ref<InstanceType<typeof ToastNotification> | null>(null)
-
   onMounted(async () => {
-    // Register toast function for file manager quota errors
-    if (toastRef.value) {
-      registerToast((message, type) => toastRef.value?.show(message, type))
-    }
-
     await loadFiles()
     // After loading files, sync editor to active file
     const initialContent = getActiveContent()
-    content.value = initialContent
+    setContent(initialContent)
     renderContent(initialContent)
   })
 </script>

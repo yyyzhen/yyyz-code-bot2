@@ -20,9 +20,8 @@ export function useEditor() {
   // Callback invoked after debounce period — consumers attach preview rendering here
   let onDebouncedChange: ((value: string) => void) | null = null
 
-  // debounce expects (...args: unknown[]) => unknown; wrap with explicit unknown signature
-  const triggerPreview = debounce((...args: unknown[]) => {
-    onDebouncedChange?.(args[0] as string)
+  const triggerPreview = debounce((value: string) => {
+    onDebouncedChange?.(value)
   }, EDITOR_DEBOUNCE_MS)
 
   /**
@@ -65,6 +64,16 @@ export function useEditor() {
   const wordCount = computed(() => editorState.value.wordCount)
   const charCount = computed(() => editorState.value.charCount)
 
+  /**
+   * Set editor content directly (e.g. when switching files).
+   * Updates the reactive ref without triggering the debounced preview callback.
+   *
+   * @param newContent - The content string to set
+   */
+  function setContent(newContent: string): void {
+    content.value = newContent
+  }
+
   return {
     content,
     editorState,
@@ -73,5 +82,6 @@ export function useEditor() {
     onContentChange,
     onCursorChange,
     setDebouncedChangeHandler,
+    setContent,
   }
 }

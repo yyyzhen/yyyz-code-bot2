@@ -41,7 +41,7 @@ export async function initMermaid(theme: 'default' | 'dark' | 'neutral' = 'defau
   mermaid.default.initialize({
     startOnLoad: false,
     theme,
-    securityLevel: 'loose',
+    securityLevel: 'strict',
     fontFamily: '"JetBrains Mono", "Fira Code", Consolas, monospace',
   })
   isConfigured = true
@@ -58,7 +58,7 @@ export async function updateMermaidTheme(theme: 'default' | 'dark' | 'neutral'):
   mermaid.default.initialize({
     startOnLoad: false,
     theme,
-    securityLevel: 'loose',
+    securityLevel: 'strict',
   })
 }
 
