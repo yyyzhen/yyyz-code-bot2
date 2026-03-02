@@ -1,150 +1,139 @@
 <script setup lang="ts">
-  import { ref, onMounted } from 'vue'
+  import { ref, watch, onMounted } from 'vue'
   import AppLayout from '@/components/layout/AppLayout.vue'
   import TheToolbar from '@/components/layout/TheToolbar.vue'
   import TheSidebar from '@/components/layout/TheSidebar.vue'
   import MarkdownEditor from '@/components/editor/MarkdownEditor.vue'
   import MarkdownPreview from '@/components/preview/MarkdownPreview.vue'
   import EditorStatusBar from '@/components/editor/EditorStatusBar.vue'
+  import ConfirmDialog from '@/components/modals/ConfirmDialog.vue'
+  import SettingsDialog from '@/components/modals/SettingsDialog.vue'
   import { useEditor } from '@/composables/useEditor'
   import { usePreview } from '@/composables/usePreview'
   import { useStorage } from '@/composables/useStorage'
+  import { useFileManager } from '@/composables/useFileManager'
+  import { useTheme } from '@/composables/useTheme'
+
+  // Initialise theme (applies dark class immediately from stored preference)
+  useTheme()
 
   const { preferences } = useStorage()
   const sidebarVisible = ref(preferences.sidebarVisible)
 
   const { content, editorState, onContentChange, onCursorChange, setDebouncedChangeHandler } = useEditor()
-
   const { renderedHtml, renderContent } = usePreview()
+  const {
+    files,
+    activeFileId,
+    loadFiles,
+    createFile,
+    openFile,
+    renameFile,
+    deleteFile,
+    saveContent,
+    getActiveContent,
+  } = useFileManager()
 
-  // Wire up debounced content changes to the preview renderer
+  // Wire debounced preview rendering to the editor
   setDebouncedChangeHandler(renderContent)
 
-  const WELCOME_CONTENT = `# 欢迎使用 Markdown 编辑器
+  // --- Settings dialog ---
+  const settingsVisible = ref(false)
 
-这是一个基于 **Vue 3** + **CodeMirror 6** + **markdown-it** 构建的在线 Markdown 编辑器。
+  // --- Delete confirmation dialog ---
+  const deleteDialogVisible = ref(false)
+  const pendingDeleteId = ref<string | null>(null)
 
----
-
-## 功能特性
-
-- 实时预览（300ms 防抖）
-- Markdown 语法高亮
-- 代码块语法高亮
-- GFM 表格支持
-- Mermaid 图表支持（Phase 4 实现）
-- 自动保存
-
----
-
-## 代码示例
-
-以下是一个 TypeScript 示例：
-
-\`\`\`typescript
-interface Document {
-  id: string
-  title: string
-  content: string
-  updatedAt: Date
-}
-
-function createDocument(title: string): Document {
-  return {
-    id: crypto.randomUUID(),
-    title,
-    content: '',
-    updatedAt: new Date(),
+  function requestDeleteFile(id: string) {
+    pendingDeleteId.value = id
+    deleteDialogVisible.value = true
   }
-}
-\`\`\`
 
-Python 示例：
+  async function handleConfirmDelete() {
+    if (pendingDeleteId.value) {
+      await deleteFile(pendingDeleteId.value)
+      pendingDeleteId.value = null
+      // Update editor content to the new active file
+      const newContent = getActiveContent()
+      content.value = newContent
+      renderContent(newContent)
+    }
+  }
 
-\`\`\`python
-def fibonacci(n: int) -> list[int]:
-    """生成斐波那契数列"""
-    a, b = 0, 1
-    result = []
-    while len(result) < n:
-        result.append(a)
-        a, b = b, a + b
-    return result
+  function handleCancelDelete() {
+    pendingDeleteId.value = null
+  }
 
-print(fibonacci(10))
-\`\`\`
+  // --- File operations ---
+  function handleSelectFile(id: string) {
+    openFile(id)
+    const newContent = getActiveContent()
+    content.value = newContent
+    renderContent(newContent)
+  }
 
----
+  async function handleCreateFile() {
+    await createFile()
+    const newContent = getActiveContent()
+    content.value = newContent
+    renderContent(newContent)
+  }
 
-## 表格
-
-| 语言       | 框架       | 用途     |
-| ---------- | ---------- | -------- |
-| TypeScript | Vue 3      | 前端界面 |
-| TypeScript | CodeMirror | 代码编辑 |
-| JavaScript | markdown-it | Markdown 渲染 |
-| JavaScript | highlight.js | 语法高亮 |
-
----
-
-## 引用
-
-> 工欲善其事，必先利其器。
->
-> —— 《论语·卫灵公》
-
----
-
-## 列表
-
-### 有序列表
-
-1. 第一步：打开编辑器
-2. 第二步：输入 Markdown
-3. 第三步：查看实时预览
-
-### 无序列表
-
-- 支持 **粗体** 文字
-- 支持 *斜体* 文字
-- 支持 ~~删除线~~ 文字
-- 支持 \`行内代码\`
-
----
-
-## Mermaid 图表（占位符）
-
-\`\`\`mermaid
-graph TD
-  A[用户输入] --> B[useEditor 防抖]
-  B --> C[markdown-it 渲染]
-  C --> D[MarkdownPreview 显示]
-\`\`\`
-
----
-
-*开始编写你的 Markdown 文档吧！*
-`
-
-  // Initialise content and render the welcome page immediately (no debounce on first load)
-  onMounted(() => {
-    content.value = WELCOME_CONTENT
-    renderContent(WELCOME_CONTENT)
+  // Sync editor content to active file when activeFileId changes
+  watch(activeFileId, () => {
+    const newContent = getActiveContent()
+    content.value = newContent
+    renderContent(newContent)
   })
 
+  // Auto-save content on change (1s debounce, respects autoSave preference)
   function handleContentChange(value: string) {
     onContentChange(value)
+    if (preferences.autoSave) {
+      saveContent(value)
+    }
   }
+
+  onMounted(async () => {
+    await loadFiles()
+    // After loading files, sync editor to active file
+    const initialContent = getActiveContent()
+    content.value = initialContent
+    renderContent(initialContent)
+  })
 </script>
 
 <template>
   <AppLayout :sidebar-visible="sidebarVisible">
     <template #toolbar>
-      <TheToolbar />
+      <TheToolbar>
+        <template #settings>
+          <button
+            class="toolbar-icon-btn"
+            type="button"
+            aria-label="打开设置"
+            title="设置"
+            @click="settingsVisible = true"
+          >
+            <span
+              class="i-lucide-settings"
+              aria-hidden="true"
+            ></span>
+          </button>
+        </template>
+      </TheToolbar>
     </template>
 
     <template #sidebar>
-      <TheSidebar />
+      <TheSidebar
+        :files="files"
+        :active-file-id="activeFileId"
+        :visible="sidebarVisible"
+        @select="handleSelectFile"
+        @create="handleCreateFile"
+        @rename="(id, title) => renameFile(id, title)"
+        @delete="requestDeleteFile"
+      />
     </template>
 
     <template #editor>
@@ -164,6 +153,20 @@ graph TD
       <MarkdownPreview :html="renderedHtml" />
     </template>
   </AppLayout>
+
+  <!-- Delete confirmation dialog -->
+  <ConfirmDialog
+    v-model:visible="deleteDialogVisible"
+    title="删除文件"
+    message="确定要删除这个文件吗？此操作不可撤销。"
+    confirm-text="删除"
+    cancel-text="取消"
+    @confirm="handleConfirmDelete"
+    @cancel="handleCancelDelete"
+  />
+
+  <!-- Settings dialog -->
+  <SettingsDialog v-model:visible="settingsVisible" />
 </template>
 
 <style>
@@ -183,5 +186,28 @@ graph TD
   .editor-area > .markdown-editor {
     flex: 1;
     overflow: hidden;
+  }
+
+  .toolbar-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 16px;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+
+  .toolbar-icon-btn:hover {
+    background-color: var(--color-hover);
+    color: var(--color-text);
   }
 </style>

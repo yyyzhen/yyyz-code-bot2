@@ -1,5 +1,20 @@
 <script setup lang="ts">
   import { ref } from 'vue'
+  import type { MarkdownDocument } from '@/types/document'
+  import FileTree from '@/components/file-manager/FileTree.vue'
+
+  defineProps<{
+    files: readonly MarkdownDocument[]
+    activeFileId: string | null
+    visible?: boolean
+  }>()
+
+  const emit = defineEmits<{
+    select: [id: string]
+    create: []
+    rename: [id: string, title: string]
+    delete: [id: string]
+  }>()
 
   const isCollapsed = ref(false)
 
@@ -18,13 +33,6 @@
     <div class="sidebar-header">
       <template v-if="!isCollapsed">
         <span class="sidebar-title">文件列表</span>
-        <button
-          class="icon-btn"
-          aria-label="新建文件"
-          title="新建文件"
-        >
-          <span class="i-lucide-plus"></span>
-        </button>
       </template>
       <button
         class="icon-btn collapse-btn"
@@ -32,18 +40,26 @@
         :title="isCollapsed ? '展开侧边栏' : '收起侧边栏'"
         @click="toggleCollapse"
       >
-        <span :class="isCollapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'"></span>
+        <span
+          :class="isCollapsed ? 'i-lucide-panel-left-open' : 'i-lucide-panel-left-close'"
+          aria-hidden="true"
+        ></span>
       </button>
     </div>
 
-    <!-- File list area (placeholder for Phase 1) -->
+    <!-- File tree (hidden when collapsed) -->
     <div
       v-if="!isCollapsed"
       class="sidebar-content"
     >
-      <slot>
-        <div class="empty-hint">暂无文件</div>
-      </slot>
+      <FileTree
+        :files="files"
+        :active-id="activeFileId"
+        @select="(id) => emit('select', id)"
+        @create="emit('create')"
+        @rename="(id, title) => emit('rename', id, title)"
+        @delete="(id) => emit('delete', id)"
+      />
     </div>
   </aside>
 </template>
@@ -85,8 +101,9 @@
 
   .sidebar-content {
     flex: 1;
-    overflow-y: auto;
-    padding: 4px 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 
   .icon-btn {
@@ -107,12 +124,5 @@
   .icon-btn:hover {
     background-color: var(--color-hover);
     color: var(--color-text);
-  }
-
-  .empty-hint {
-    padding: 16px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--color-text-muted);
   }
 </style>
