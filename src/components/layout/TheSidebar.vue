@@ -27,7 +27,8 @@
   <aside
     class="sidebar"
     :class="{ 'is-collapsed': isCollapsed }"
-    aria-label="文件管理侧边栏"
+    role="navigation"
+    aria-label="文件列表"
   >
     <!-- Sidebar header -->
     <div class="sidebar-header">

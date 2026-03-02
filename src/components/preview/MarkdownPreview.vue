@@ -10,6 +10,7 @@
     rendered: []
     imageClick: [src: string]
     mermaidClick: [svgContent: string]
+    scroll: [scrollEl: HTMLElement]
   }>()
 
   const previewRef = ref<HTMLElement | null>(null)
@@ -66,12 +67,27 @@
     }
   }
 
+  function handlePreviewScroll(): void {
+    if (previewRef.value) {
+      emit('scroll', previewRef.value)
+    }
+  }
+
+  /** Expose the preview scroll element for external sync. */
+  function getScrollerEl(): HTMLElement | null {
+    return previewRef.value ?? null
+  }
+
+  defineExpose({ getScrollerEl })
+
   onMounted(() => {
     previewRef.value?.addEventListener('click', handlePreviewClick)
+    previewRef.value?.addEventListener('scroll', handlePreviewScroll)
   })
 
   onUnmounted(() => {
     previewRef.value?.removeEventListener('click', handlePreviewClick)
+    previewRef.value?.removeEventListener('scroll', handlePreviewScroll)
   })
 </script>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { onMounted, onUnmounted } from 'vue'
+  import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
   import { useTheme } from '@/composables/useTheme'
   import { useStorage } from '@/composables/useStorage'
   import type { UserPreferences } from '@/types/preferences'
@@ -11,6 +11,9 @@
   const emit = defineEmits<{
     'update:visible': [value: boolean]
   }>()
+
+  const dialogRef = ref<HTMLElement | null>(null)
+  let previouslyFocusedEl: HTMLElement | null = null
 
   const { theme, setTheme } = useTheme()
   const { preferences, updatePreference } = useStorage()
@@ -50,6 +53,24 @@
     updatePreference('autoSave', target.checked)
   }
 
+  // Move focus into dialog on open; restore on close
+  watch(
+    () => props.visible,
+    async (visible) => {
+      if (visible) {
+        previouslyFocusedEl = document.activeElement as HTMLElement
+        await nextTick()
+        const firstFocusable = dialogRef.value?.querySelector<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        )
+        firstFocusable?.focus()
+      } else {
+        previouslyFocusedEl?.focus()
+        previouslyFocusedEl = null
+      }
+    },
+  )
+
   onMounted(() => {
     document.addEventListener('keydown', handleKeydown)
   })
@@ -70,7 +91,10 @@
         aria-label="设置"
         @click="handleOverlayClick"
       >
-        <div class="modal-dialog">
+        <div
+          ref="dialogRef"
+          class="modal-dialog"
+        >
           <div class="modal-header">
             <h2 class="modal-title">设置</h2>
             <button

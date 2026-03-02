@@ -1,3 +1,6 @@
+/* Import sub-stylesheets first (PostCSS requires @import before any rules) */
+@import './transitions.css';
+
 /* CSS Reset & Base Styles */
 *,
 *::before,
@@ -97,5 +100,3 @@ body {
   --color-tooltip-text: #1e293b;
 }
 
-/* Import transition styles */
-@import './transitions.css';

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, onMounted, onUnmounted } from 'vue'
+  import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
 
   const props = defineProps<{
     visible: boolean
@@ -13,6 +13,9 @@
     exportPdf: []
     exportMarkdown: []
   }>()
+
+  const dialogRef = ref<HTMLElement | null>(null)
+  let previouslyFocusedEl: HTMLElement | null = null
 
   type ExportFormat = 'html' | 'pdf' | 'markdown'
   const selectedFormat = ref<ExportFormat>('html')
@@ -75,6 +78,24 @@
     return formats.find((f) => f.value === selectedFormat.value)?.ext ?? ''
   }
 
+  // Move focus into dialog on open; restore on close
+  watch(
+    () => props.visible,
+    async (visible) => {
+      if (visible) {
+        previouslyFocusedEl = document.activeElement as HTMLElement
+        await nextTick()
+        const firstFocusable = dialogRef.value?.querySelector<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        )
+        firstFocusable?.focus()
+      } else {
+        previouslyFocusedEl?.focus()
+        previouslyFocusedEl = null
+      }
+    },
+  )
+
   onMounted(() => {
     document.addEventListener('keydown', handleKeydown)
   })
@@ -95,7 +116,10 @@
         aria-label="导出文档"
         @click="handleOverlayClick"
       >
-        <div class="modal-dialog">
+        <div
+          ref="dialogRef"
+          class="modal-dialog"
+        >
           <!-- Header -->
           <div class="modal-header">
             <h2 class="modal-title">导出文档</h2>

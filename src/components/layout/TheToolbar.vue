@@ -50,11 +50,13 @@
       <IconButton
         icon="i-lucide-download"
         tooltip="导出文档"
+        aria-label="导出文档"
         @click="emit('openExport')"
       />
       <IconButton
         icon="i-lucide-settings"
         tooltip="设置"
+        aria-label="打开设置"
         @click="emit('openSettings')"
       />
     </div>

@@ -1,0 +1,96 @@
+/**
+ * Print styles — applies when the user prints or exports to PDF via window.print().
+ * Hides all editor UI and makes the preview fill the page.
+ */
+@media print {
+  /* ---- Hide all editor UI elements ---- */
+  .toolbar-area,
+  .sidebar-area,
+  .editor-panel,
+  .resize-handle,
+  .preview-toolbar,
+  .editor-status-bar {
+    display: none !important;
+  }
+
+  /* ---- Reset layout ---- */
+  #app,
+  .app-layout,
+  .main-area,
+  .split-panel,
+  .preview-panel,
+  .preview-area {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    width: 100% !important;
+  }
+
+  /* ---- Preview fills full page ---- */
+  .markdown-preview {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* ---- Page margins ---- */
+  @page {
+    margin: 20mm 15mm;
+  }
+
+  /* ---- Prevent code blocks from being split across pages ---- */
+  pre,
+  blockquote,
+  table,
+  figure,
+  .mermaid-container {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* ---- Code blocks: keep colours and don't truncate ---- */
+  pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    border: 1px solid #ccc;
+  }
+
+  pre code {
+    background: none;
+  }
+
+  /* ---- Mermaid SVG: ensure it prints at natural size ---- */
+  .mermaid-container svg {
+    max-width: 100% !important;
+    height: auto !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* ---- Headings should not be orphaned at page bottom ---- */
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  /* ---- Images should not break across pages ---- */
+  img {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    max-width: 100% !important;
+  }
+
+  /* ---- Links: show full URL in print ---- */
+  a[href]::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    color: #555;
+  }
+
+  /* Suppress URL display for anchor links and javascript: links */
+  a[href^='#']::after,
+  a[href^='javascript:']::after {
+    content: '';
+  }
+}

@@ -11,18 +11,47 @@
   import SettingsDialog from '@/components/modals/SettingsDialog.vue'
   import ExportDialog from '@/components/modals/ExportDialog.vue'
   import ImageLightbox from '@/components/preview/ImageLightbox.vue'
+  import ToastNotification from '@/components/common/ToastNotification.vue'
   import { useEditor } from '@/composables/useEditor'
   import { usePreview } from '@/composables/usePreview'
   import { useStorage } from '@/composables/useStorage'
   import { useFileManager } from '@/composables/useFileManager'
   import { useTheme } from '@/composables/useTheme'
   import { useExport } from '@/composables/useExport'
+  import { useSyncScroll } from '@/composables/useSyncScroll'
+  import { registerToast } from '@/composables/useFileManager'
 
   // Initialise theme (applies dark class immediately from stored preference)
   useTheme()
 
-  const { preferences } = useStorage()
+  const { preferences, updatePreference } = useStorage()
   const sidebarVisible = ref(preferences.sidebarVisible)
+
+  // --- Scroll sync ---
+  const editorRef = ref<InstanceType<typeof MarkdownEditor> | null>(null)
+  const previewRef = ref<InstanceType<typeof MarkdownPreview> | null>(null)
+  const { enabled: syncScrollEnabled, onEditorScroll, onPreviewScroll } = useSyncScroll()
+  // Initialise from persisted preference
+  syncScrollEnabled.value = preferences.syncScroll
+
+  function handleToggleSyncScroll(): void {
+    syncScrollEnabled.value = !syncScrollEnabled.value
+    updatePreference('syncScroll', syncScrollEnabled.value)
+  }
+
+  function handleEditorScroll(scrollEl: HTMLElement): void {
+    const previewEl = previewRef.value?.getScrollerEl()
+    if (previewEl) {
+      onEditorScroll(scrollEl, previewEl)
+    }
+  }
+
+  function handlePreviewScroll(scrollEl: HTMLElement): void {
+    const editorEl = editorRef.value?.getScrollerEl()
+    if (editorEl) {
+      onPreviewScroll(scrollEl, editorEl)
+    }
+  }
 
   const { content, editorState, onContentChange, onCursorChange, setDebouncedChangeHandler } = useEditor()
   const { renderedHtml, renderContent } = usePreview()
@@ -150,7 +179,15 @@
     lightboxVisible.value = true
   }
 
+  // --- Toast ---
+  const toastRef = ref<InstanceType<typeof ToastNotification> | null>(null)
+
   onMounted(async () => {
+    // Register toast function for file manager quota errors
+    if (toastRef.value) {
+      registerToast((message, type) => toastRef.value?.show(message, type))
+    }
+
     await loadFiles()
     // After loading files, sync editor to active file
     const initialContent = getActiveContent()
@@ -186,11 +223,13 @@
     <template #editor>
       <div class="editor-area">
         <MarkdownEditor
+          ref="editorRef"
           :model-value="content"
           :line-numbers="preferences.lineNumbers"
           :word-wrap="preferences.wordWrap"
           @update:model-value="handleContentChange"
           @cursor-change="onCursorChange"
+          @scroll="handleEditorScroll"
         />
         <EditorStatusBar :editor-state="editorState" />
       </div>
@@ -199,14 +238,18 @@
     <template #preview>
       <div class="preview-area">
         <PreviewToolbar
+          :sync-scroll-enabled="syncScrollEnabled"
           @export-html="handleExportHtml"
           @export-pdf="handleExportPdf"
           @export-markdown="handleExportMarkdown"
+          @toggle-sync-scroll="handleToggleSyncScroll"
         />
         <MarkdownPreview
+          ref="previewRef"
           :html="renderedHtml"
           @image-click="handleImageClick"
           @mermaid-click="handleMermaidClick"
+          @scroll="handlePreviewScroll"
         />
       </div>
     </template>
@@ -244,6 +287,9 @@
     :type="lightboxType"
     @close="lightboxVisible = false"
   />
+
+  <!-- Toast notifications (storage quota warnings etc.) -->
+  <ToastNotification ref="toastRef" />
 </template>
 
 <style>

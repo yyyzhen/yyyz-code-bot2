@@ -1,7 +1,24 @@
 {
   "permissions": {
     "allow": [
-      "WebSearch"
+      "WebSearch",
+      "Bash(git:*)",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(/c/Users/yyyzhen/AppData/Local/Microsoft/WindowsApps/python:*)",
+      "Bash(node:*)",
+      "Bash(pnpm create:*)",
+      "Bash(printf \\\\n:*)",
+      "Bash(pnpm dlx:*)",
+      "Bash(cp:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm run:*)",
+      "Bash(pnpm approve-builds:*)",
+      "Bash(printf a\\\\n:*)",
+      "Bash(rm:*)",
+      "Bash(pnpm:*)",
+      "Bash(npx tsc:*)",
+      "Bash(sed:*)"
     ]
   }
 }

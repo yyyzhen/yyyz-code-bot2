@@ -5,10 +5,25 @@ import {
   createDocument,
   updateDocument,
   deleteDocument,
+  StorageQuotaError,
 } from '../services/storage.service'
 import { debounce } from '../utils/debounce'
 import { generateUuid } from '../utils/uuid'
 import { AUTO_SAVE_DEBOUNCE_MS, STORAGE_KEYS } from '../constants/defaults'
+
+// Lazy reference to the toast instance — set by the component that owns it.
+type ShowToastFn = (message: string, type?: 'error' | 'warning' | 'info') => void
+let showToast: ShowToastFn | null = null
+
+/**
+ * Register the global toast function.
+ * Call this once from the root component after mounting ToastNotification.
+ *
+ * @param fn - Function that shows a toast notification
+ */
+export function registerToast(fn: ShowToastFn): void {
+  showToast = fn
+}
 
 const WELCOME_CONTENT = `# 欢迎使用 Markdown 编辑器
 
@@ -217,6 +232,9 @@ export function useFileManager() {
         }
       })
       .catch((err: unknown) => {
+        if (err instanceof StorageQuotaError) {
+          showToast?.(err.message, 'error')
+        }
         console.error('[useFileManager] Failed to save content:', err)
       })
   }, AUTO_SAVE_DEBOUNCE_MS)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { onMounted, onUnmounted } from 'vue'
+  import { ref, watch, onMounted, onUnmounted, nextTick } from 'vue'
 
   const props = withDefaults(
     defineProps<{
@@ -22,6 +22,10 @@
     cancel: []
     'update:visible': [value: boolean]
   }>()
+
+  const dialogRef = ref<HTMLElement | null>(null)
+  // Remember which element had focus before the dialog opened
+  let previouslyFocusedEl: HTMLElement | null = null
 
   function handleConfirm() {
     emit('confirm')
@@ -46,6 +50,24 @@
     }
   }
 
+  // Move focus into dialog when opened; restore on close
+  watch(
+    () => props.visible,
+    async (visible) => {
+      if (visible) {
+        previouslyFocusedEl = document.activeElement as HTMLElement
+        await nextTick()
+        const firstFocusable = dialogRef.value?.querySelector<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        )
+        firstFocusable?.focus()
+      } else {
+        previouslyFocusedEl?.focus()
+        previouslyFocusedEl = null
+      }
+    },
+  )
+
   onMounted(() => {
     document.addEventListener('keydown', handleKeydown)
   })
@@ -63,10 +85,13 @@
         class="modal-overlay"
         role="dialog"
         aria-modal="true"
-        :aria-labelledby="title"
+        :aria-label="title"
         @click="handleOverlayClick"
       >
-        <div class="modal-dialog">
+        <div
+          ref="dialogRef"
+          class="modal-dialog"
+        >
           <div class="modal-header">
             <h2 class="modal-title">{{ title }}</h2>
           </div>

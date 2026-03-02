@@ -1,10 +1,15 @@
 <script setup lang="ts">
   import IconButton from '@/components/common/IconButton.vue'
 
+  const props = defineProps<{
+    syncScrollEnabled?: boolean
+  }>()
+
   const emit = defineEmits<{
     exportHtml: []
     exportPdf: []
     exportMarkdown: []
+    toggleSyncScroll: []
   }>()
 </script>
 
@@ -33,12 +38,13 @@
       />
     </div>
 
-    <!-- Scroll sync placeholder (Phase 5) -->
+    <!-- Scroll sync toggle -->
     <div class="preview-toolbar-group">
       <IconButton
         icon="i-lucide-link"
-        tooltip="滚动同步（即将推出）"
-        :disabled="true"
+        :tooltip="props.syncScrollEnabled ? '关闭滚动同步' : '开启滚动同步'"
+        :active="props.syncScrollEnabled"
+        @click="emit('toggleSyncScroll')"
       />
     </div>
   </div>

@@ -40,10 +40,40 @@ export async function getDocument(id: string): Promise<MarkdownDocument | undefi
  *
  * @param doc - Full MarkdownDocument object to insert
  * @returns The id of the created document
+ * @throws {StorageQuotaError} When the browser storage quota is exceeded
  */
 export async function createDocument(doc: MarkdownDocument): Promise<string> {
-  await db.documents.add(doc)
-  return doc.id
+  try {
+    await db.documents.add(doc)
+    return doc.id
+  } catch (err) {
+    if (isQuotaError(err)) {
+      throw new StorageQuotaError()
+    }
+    throw err
+  }
+}
+
+/** Error thrown when the browser's storage quota is exceeded. */
+export class StorageQuotaError extends Error {
+  constructor(message = '存储空间不足，请删除部分文件后重试') {
+    super(message)
+    this.name = 'StorageQuotaError'
+  }
+}
+
+/**
+ * Determine whether a caught error is a storage quota exceeded error.
+ *
+ * @param err - Unknown thrown value
+ */
+function isQuotaError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false
+  return (
+    err.name === 'QuotaExceededError' ||
+    err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    err.message.toLowerCase().includes('quota')
+  )
 }
 
 /**
@@ -52,12 +82,20 @@ export async function createDocument(doc: MarkdownDocument): Promise<string> {
  * @param id - Document UUID
  * @param changes - Partial fields to update
  * @returns Number of records updated (0 if not found)
+ * @throws {StorageQuotaError} When the browser storage quota is exceeded
  */
 export async function updateDocument(
   id: string,
   changes: Partial<Omit<MarkdownDocument, 'id' | 'createdAt'>>,
 ): Promise<number> {
-  return db.documents.update(id, changes)
+  try {
+    return await db.documents.update(id, changes)
+  } catch (err) {
+    if (isQuotaError(err)) {
+      throw new StorageQuotaError()
+    }
+    throw err
+  }
 }
 
 /**

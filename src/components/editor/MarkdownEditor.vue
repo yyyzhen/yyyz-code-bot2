@@ -21,6 +21,7 @@
   const emit = defineEmits<{
     'update:modelValue': [value: string]
     'cursor-change': [line: number, col: number]
+    scroll: [scrollEl: HTMLElement]
   }>()
 
   const editorContainer = ref<HTMLElement | null>(null)
@@ -99,12 +100,28 @@
       state,
       parent: editorContainer.value,
     })
+
+    // Emit scroll events from the CodeMirror scroller element
+    const scroller = editorContainer.value.querySelector('.cm-scroller')
+    if (scroller) {
+      scroller.addEventListener('scroll', () => {
+        emit('scroll', scroller as HTMLElement)
+      })
+    }
   })
 
   onUnmounted(() => {
     editorView?.destroy()
     editorView = null
   })
+
+  /** Expose the CodeMirror scroller element so the parent can sync scroll. */
+  function getScrollerEl(): HTMLElement | null {
+    if (!editorContainer.value) return null
+    return editorContainer.value.querySelector('.cm-scroller') as HTMLElement | null
+  }
+
+  defineExpose({ getScrollerEl })
 
   // Sync external modelValue changes into the editor without triggering update:modelValue
   watch(

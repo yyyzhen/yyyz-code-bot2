@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+  import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 
   // ---- Props & Emits -------------------------------------------------------
 
@@ -14,6 +14,11 @@
     'update:visible': [value: boolean]
     close: []
   }>()
+
+  // ---- Focus management -------------------------------------------------------
+
+  const lightboxRef = ref<HTMLElement | null>(null)
+  let previouslyFocusedEl: HTMLElement | null = null
 
   // ---- Zoom state ----------------------------------------------------------
 
@@ -160,12 +165,20 @@
 
   // ---- Lifecycle -----------------------------------------------------------
 
-  // Reset zoom and position whenever the lightbox opens
+  // Reset zoom and position whenever the lightbox opens; manage focus
   watch(
     () => props.visible,
-    (visible) => {
+    async (visible) => {
       if (visible) {
+        previouslyFocusedEl = document.activeElement as HTMLElement
         resetZoom()
+        await nextTick()
+        // Focus the first toolbar button (zoom-out) so keyboard users can interact
+        const firstBtn = lightboxRef.value?.querySelector<HTMLElement>('button')
+        firstBtn?.focus()
+      } else {
+        previouslyFocusedEl?.focus()
+        previouslyFocusedEl = null
       }
     },
   )
@@ -188,6 +201,7 @@
     <Transition name="lightbox">
       <div
         v-if="visible"
+        ref="lightboxRef"
         class="lightbox-overlay"
         role="dialog"
         aria-modal="true"

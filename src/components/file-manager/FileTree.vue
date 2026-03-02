@@ -36,8 +36,9 @@
     <!-- File list -->
     <div
       class="file-list"
-      role="list"
+      role="listbox"
       aria-label="文件列表"
+      aria-multiselectable="false"
     >
       <template v-if="files.length > 0">
         <FileItem

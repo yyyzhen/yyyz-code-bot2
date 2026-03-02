@@ -73,7 +73,9 @@
   <div
     class="file-item"
     :class="{ 'is-active': active }"
-    role="listitem"
+    role="option"
+    :aria-selected="active"
+    :tabindex="active ? 0 : -1"
     @click="emit('select')"
   >
     <div class="file-item-body">
