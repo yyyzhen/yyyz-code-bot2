@@ -1,0 +1,230 @@
+/* Markdown preview styles — inspired by GitHub's markdown rendering */
+
+.markdown-preview {
+  padding: 24px 32px;
+  overflow-y: auto;
+  height: 100%;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #24292e;
+  background-color: #ffffff;
+  word-wrap: break-word;
+}
+
+/* Headings */
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3,
+.markdown-preview h4,
+.markdown-preview h5,
+.markdown-preview h6 {
+  margin-top: 24px;
+  margin-bottom: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #1a1a2e;
+}
+
+.markdown-preview h1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #e1e4e8;
+}
+
+.markdown-preview h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid #e1e4e8;
+}
+
+.markdown-preview h3 { font-size: 1.25em; }
+.markdown-preview h4 { font-size: 1em; }
+.markdown-preview h5 { font-size: 0.875em; }
+.markdown-preview h6 {
+  font-size: 0.85em;
+  color: #6b7280;
+}
+
+/* First heading should not have top margin */
+.markdown-preview h1:first-child,
+.markdown-preview h2:first-child,
+.markdown-preview h3:first-child {
+  margin-top: 0;
+}
+
+/* Paragraphs */
+.markdown-preview p {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+/* Links */
+.markdown-preview a {
+  color: #4a6cf7;
+  text-decoration: none;
+}
+
+.markdown-preview a:hover {
+  text-decoration: underline;
+}
+
+/* Inline code */
+.markdown-preview code:not(pre code) {
+  padding: 0.2em 0.4em;
+  margin: 0;
+  font-size: 85%;
+  background-color: rgba(27, 31, 35, 0.05);
+  border-radius: 3px;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+}
+
+/* Fenced code blocks */
+.markdown-preview pre {
+  margin-top: 0;
+  margin-bottom: 16px;
+  padding: 16px;
+  overflow: auto;
+  font-size: 85%;
+  line-height: 1.45;
+  background-color: #f6f8fa;
+  border-radius: 6px;
+  border: 1px solid #e1e4e8;
+}
+
+.markdown-preview pre code {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  line-height: inherit;
+  word-wrap: normal;
+  background: transparent;
+  border: 0;
+  font-size: 100%;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+}
+
+/* highlight.js integration — base bg reset to match our code block style */
+.markdown-preview .hljs {
+  background: transparent;
+  padding: 0;
+}
+
+/* Blockquotes */
+.markdown-preview blockquote {
+  margin: 0 0 16px;
+  padding: 0 1em;
+  color: #6b7280;
+  border-left: 4px solid #d1d5db;
+}
+
+.markdown-preview blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* Horizontal rule */
+.markdown-preview hr {
+  height: 2px;
+  padding: 0;
+  margin: 24px 0;
+  background-color: #e1e4e8;
+  border: 0;
+}
+
+/* Lists */
+.markdown-preview ul,
+.markdown-preview ol {
+  margin-top: 0;
+  margin-bottom: 16px;
+  padding-left: 2em;
+}
+
+.markdown-preview ul ul,
+.markdown-preview ul ol,
+.markdown-preview ol ol,
+.markdown-preview ol ul {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.markdown-preview li {
+  margin-top: 4px;
+  word-wrap: break-all;
+}
+
+.markdown-preview li + li {
+  margin-top: 4px;
+}
+
+/* Task list items (GFM) */
+.markdown-preview li input[type='checkbox'] {
+  margin: 0 0.2em 0.25em -1.6em;
+  vertical-align: middle;
+}
+
+/* Tables */
+.markdown-preview table {
+  border-spacing: 0;
+  border-collapse: collapse;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: auto;
+  margin-bottom: 16px;
+}
+
+.markdown-preview table th {
+  font-weight: 600;
+}
+
+.markdown-preview table th,
+.markdown-preview table td {
+  padding: 6px 13px;
+  border: 1px solid #d1d5db;
+}
+
+.markdown-preview table tr {
+  background-color: #ffffff;
+  border-top: 1px solid #c6cbd1;
+}
+
+.markdown-preview table tr:nth-child(2n) {
+  background-color: #f6f8fa;
+}
+
+/* Images */
+.markdown-preview img {
+  max-width: 100%;
+  box-sizing: content-box;
+  border-radius: 4px;
+}
+
+/* Mermaid container — placeholder until Phase 4 */
+.markdown-preview .mermaid-container {
+  margin-bottom: 16px;
+  padding: 16px;
+  background-color: #f0f4ff;
+  border: 1px dashed #4a6cf7;
+  border-radius: 6px;
+}
+
+.markdown-preview .mermaid-container pre.mermaid {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 13px;
+  color: #4a6cf7;
+  white-space: pre;
+}
+
+/* Strong / emphasis */
+.markdown-preview strong { font-weight: 600; }
+.markdown-preview em { font-style: italic; }
+
+/* Strikethrough */
+.markdown-preview del {
+  text-decoration: line-through;
+  color: #6b7280;
+}
