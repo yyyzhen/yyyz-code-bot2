@@ -1,6 +1,18 @@
 <script setup lang="ts">
-  // Toolbar component - static placeholder for Phase 1
-  // Full implementation in T-036
+  import IconButton from '@/components/common/IconButton.vue'
+
+  defineProps<{
+    /** Current file title to display in the centre */
+    fileTitle?: string
+    /** Whether sidebar is currently visible (controls toggle button active state) */
+    sidebarVisible?: boolean
+  }>()
+
+  const emit = defineEmits<{
+    toggleSidebar: []
+    openExport: []
+    openSettings: []
+  }>()
 </script>
 
 <template>
@@ -9,8 +21,14 @@
     role="toolbar"
     aria-label="主工具栏"
   >
-    <!-- Left: logo and app name -->
+    <!-- Left: app name + sidebar toggle -->
     <div class="toolbar-left">
+      <IconButton
+        icon="i-lucide-panel-left"
+        :tooltip="sidebarVisible ? '折叠侧边栏' : '展开侧边栏'"
+        :active="sidebarVisible"
+        @click="emit('toggleSidebar')"
+      />
       <span
         class="app-icon i-lucide-file-text"
         aria-hidden="true"
@@ -18,15 +36,27 @@
       <h1 class="app-title">Markdown 编辑器</h1>
     </div>
 
-    <!-- Center: edit actions placeholder -->
+    <!-- Centre: current file name -->
     <div class="toolbar-center">
-      <slot name="actions" />
+      <span
+        v-if="fileTitle"
+        class="file-title"
+        :title="fileTitle"
+      >{{ fileTitle }}</span>
     </div>
 
-    <!-- Right: export and settings placeholders -->
+    <!-- Right: export + settings -->
     <div class="toolbar-right">
-      <slot name="export" />
-      <slot name="settings" />
+      <IconButton
+        icon="i-lucide-download"
+        tooltip="导出文档"
+        @click="emit('openExport')"
+      />
+      <IconButton
+        icon="i-lucide-settings"
+        tooltip="设置"
+        @click="emit('openSettings')"
+      />
     </div>
   </nav>
 </template>
@@ -36,20 +66,21 @@
     display: flex;
     align-items: center;
     height: 100%;
-    padding: 0 12px;
-    gap: 8px;
+    padding: 0 8px;
+    gap: 4px;
   }
 
   .toolbar-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-shrink: 0;
   }
 
   .app-icon {
-    font-size: 20px;
+    font-size: 18px;
     color: var(--color-primary);
+    flex-shrink: 0;
   }
 
   .app-title {
@@ -64,14 +95,24 @@
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 4px;
     justify-content: center;
+    overflow: hidden;
+    padding: 0 12px;
+  }
+
+  .file-title {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
   }
 
   .toolbar-right {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     flex-shrink: 0;
   }
 </style>
